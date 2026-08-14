@@ -5,18 +5,20 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"github.com/nguyengh10/pokedexcli/internal/pokecache"
 )
 
 type cliCommand struct {
 	name		string
 	description string
-	callback 	func(*config) error
+	callback 	func(*config, string) error
 }
 
 type config struct {
 	commands	map[string]cliCommand
 	Next		string
 	Previous	string
+	Cache 		*pokecache.Cache
 }
 
 func getCommands() map[string]cliCommand {
@@ -41,6 +43,11 @@ func getCommands() map[string]cliCommand {
 			description: "Displays the names of the previous 20 location areas",
 			callback: 	 commandMapb,
 		},
+		"explore": {
+			name: 		 "explore",
+			description: "Takes 1 argument (location name) and displays all the pokemon in that area",
+			callback: 	 commandExplore,
+		},
 	}
 	return commands
 }
@@ -58,10 +65,16 @@ func startRepl(cfg *config) {
 		}
 
 		commandName := words[0]
+		var arg string
+		if len(words) > 1 {
+			arg = words[1]
+		} else {
+			arg = ""
+		}
 
 		command, exists := cfg.commands[commandName]
 		if exists {
-			err := command.callback(cfg)
+			err := command.callback(cfg, arg)
 			if err != nil {
 				fmt.Println(err)
 			}
