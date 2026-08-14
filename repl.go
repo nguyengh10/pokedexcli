@@ -6,6 +6,7 @@ import (
 	"os"
 	"strings"
 	"github.com/nguyengh10/pokedexcli/internal/pokecache"
+	"github.com/nguyengh10/pokedexcli/internal/pokeapi"
 )
 
 type cliCommand struct {
@@ -19,6 +20,7 @@ type config struct {
 	Next		string
 	Previous	string
 	Cache 		*pokecache.Cache
+	Pokedex  	map[string]pokeapi.Pokemon
 }
 
 func getCommands() map[string]cliCommand {
@@ -47,6 +49,21 @@ func getCommands() map[string]cliCommand {
 			name: 		 "explore",
 			description: "Takes 1 argument (location name) and displays all the pokemon in that area",
 			callback: 	 commandExplore,
+		},
+		"catch": {
+			name:		 "catch",
+			description: "Takes 1 argument (Pokemon name) and attempt to catch the Pokemon",
+			callback: 	 commandCatch,
+		},
+		"inspect": {
+			name: 		 "inspect",
+			description: "Displays the stats of a Pokemon in your Pokedex",
+			callback: 	 commandInspect,
+		},
+		"pokedex": {
+			name: 		 "pokedex",
+			description: "Displays all the Pokemon in your Pokedex",
+			callback: 	 commandPokedex,
 		},
 	}
 	return commands

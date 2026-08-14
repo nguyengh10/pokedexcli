@@ -52,3 +52,26 @@ func GetLocationAreaPokemon(url string) (SingleLocationInfo, error) {
 
 	return locationInfo, nil
 }
+
+func GetPokemonInfo(url string) (Pokemon, error) {
+	// get response
+	res, err := http.Get(url)
+	if err != nil {
+		return Pokemon{}, err
+	}
+	defer res.Body.Close()
+
+	// read body
+	body, err := io.ReadAll(res.Body)
+	if err != nil {
+		return Pokemon{}, err
+	}
+
+	// unmarshal data
+	pokemonInfo := Pokemon{}
+	if err := json.Unmarshal(body, &pokemonInfo); err != nil {
+		return Pokemon{}, err
+	}
+
+	return pokemonInfo, nil
+}
